@@ -155,9 +155,14 @@
     const swaps = (day && day.swaps) || {};
     const extra = (day && day.extra) || [];
     const qty = (day && day.qty) || {};
-    return window.DATA.MEALS.map(m => ({
+    // Comidas con opciones (m.options = [{ id, label, foods }]): day.opt[id de la comida] dice cuál eligió; por defecto, la primera.
+    const optSel = (day && day.opt) || {};
+    return window.DATA.MEALS.map(m => {
+      const chosen = m.options ? (m.options.find(o => o.id === optSel[m.id]) || m.options[0]) : null;
+      return {
       id: m.id, name: m.name,
-      foods: m.foods.map(f => {
+      options: m.options ? m.options.map(o => ({ id: o.id, label: o.label })) : null, opt: chosen ? chosen.id : null,
+      foods: (chosen ? chosen.foods : m.foods).map(f => {
         let base = f;
         if (cut && f.cut !== undefined) {
           if (f.cut === null) return null;
@@ -171,7 +176,8 @@
         if (!sw) return base;
         return Object.assign({}, base, { name: sw.n, qty: `${fmtM(sw.grams)} g`, kcal: sw.kcal, p: sw.p, g: sw.g, c: sw.c, estimate: false, free: false, fixed: false, swappedFrom: base.name, plan: base });
       }).filter(Boolean).concat(extra.filter(x => x.meal === m.id).map(x => ({ id: x.id, name: x.n, qty: x.grams ? `${fmtM(x.grams)} g` : 'Agregado rápido', kcal: x.kcal, p: x.p, g: x.g, c: x.c, extra: true, quick: !x.grams })))
-    }));
+      };
+    });
   }
   function dayIntake(cut, day) {
     const on = (day && day.on) || [];

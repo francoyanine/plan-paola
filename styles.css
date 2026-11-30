@@ -466,3 +466,5 @@ a.card { text-decoration: none; color: inherit; display: flex; flex-direction: c
 .howbox { background: var(--lower-soft); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
 .howbox .big { font-family: var(--display); font-size: 1.2rem; }
 .inp-u.wide-u .inp { padding-right: 140px; }
+.mopts { padding: 0 16px 8px; }
+.mopts button { min-height: 36px; font-size: 0.86rem; }

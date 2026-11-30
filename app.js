@@ -871,7 +871,7 @@
     const tg = targets(date);
     const day = S.food[date] || { on: [], water: 0 };
     const meals = mealsFor(date, day);
-    const baseMeals = mealsFor(date, null);
+    const baseMeals = mealsFor(date, { opt: day.opt });
     const eaten = f => f.extra || day.on.includes(f.id);
     const tot = sumFoods(meals.flatMap(m => m.foods).filter(eaten));
     const kcal = tot.kcal;
@@ -930,6 +930,7 @@
           ${planned.length ? `<button class="mtick ${allOn ? 'on' : ''}" data-a="meal-all" data-meal="${m.id}" aria-pressed="${allOn}" aria-label="Marcar toda la comida">✓</button>` : ''}
           <div class="grow"><h3 class="${allOn ? 'up-t' : ''}">${esc(m.name)}</h3>${custom ? '<span class="eyebrow up-t">Personalizado</span>' : ''}</div>
           <span class="mk"><b>${nf(got.kcal, 0)}</b> / ${nf(base.kcal, 0)} kcal</span></div>
+        ${m.options ? `<div class="seg mopts">${m.options.map(o => `<button type="button" class="${o.id === m.opt ? 'on' : ''}" data-a="meal-opt" data-meal="${m.id}" data-v="${o.id}">${esc(o.label)}</button>`).join('')}</div>` : ''}
         <div class="meal-mac">P ${fmtM(got.p)}/${fmtM(base.p)} · C ${fmtM(got.c)}/${fmtM(base.c)} · G ${fmtM(got.g)}/${fmtM(base.g)}</div>
         ${foods}
         <button class="addfood" data-a="add-food" data-meal="${m.id}">+ Agregar alimento</button></section>`);
@@ -1662,6 +1663,11 @@
       if (day.qty) delete day.qty[el.dataset.id];
       save(); markDirty('food', date); render();
     },
+    'meal-opt': el => {
+      const date = nutDate(); const day = foodDay(date);
+      day.opt = Object.assign({}, day.opt, { [el.dataset.meal]: el.dataset.v });
+      save(); markDirty('food', date); render();
+    },
     'meal-all': el => {
       const date = nutDate(); const day = foodDay(date);
       const m = mealsFor(date, day).find(x => x.id === el.dataset.meal); if (!m) return;
@@ -1700,6 +1706,7 @@
       day.on = copy.on || [];
       day.swaps = copy.swaps || {};
       day.qty = copy.qty || {};
+      day.opt = copy.opt || {};
       day.extra = (copy.extra || []).map((x, i) => Object.assign({}, x, { id: 'x' + Date.now() + i }));
       save(); markDirty('food', date); closeSheet(); render(); toast('Día copiado');
     },

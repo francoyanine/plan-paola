@@ -2,7 +2,7 @@
 -- en Authentication → Users. Reemplazar los tres valores antes de correrlo.
 --   CORREO_DE_LA_PERSONA: correo con el que ella entra a su app
 --   CORREO_DE_FRANCO:     tu correo de coach
---   plan: 'paola' o 'anita' (el id del archivo en plans/). Define qué rutina y comidas ve.
+--   plan: 'paola', 'anita' o 'tomas' (el id del archivo en plans/). Define qué rutina y comidas ve.
 -- Se corre una vez por persona. Cada una queda con sus propios datos; tú las ves todas en la app de coach.
 insert into public.athletes (id, coach_id, name, settings)
 select a.id, c.id, 'NOMBRE', jsonb_build_object('plan', 'ID_DEL_PLAN')
