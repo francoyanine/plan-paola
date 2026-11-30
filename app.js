@@ -346,7 +346,7 @@
           const e = s.ex[ex.id];
           if (!e || !e.sets.length) return;
           const rx = resolveEx(ex, e.alt);
-          L.push(` · ${e.name}${e.alt ? ' (variante hombro)' : ''}: ${setsText(rx, e.sets)}`);
+          L.push(` · ${e.name}${e.alt ? (PAIN ? ' (variante hombro)' : ' (variante)') : ''}: ${setsText(rx, e.sets)}`);
           if (e.note) L.push(`   Mensaje: ${e.note}`);
         });
       });
@@ -653,7 +653,8 @@
       <span class="ex-name">${esc(rx.name)}${ex.superset || ex.supersetOf ? ' <span class="superset-flag">Superserie</span>' : ''}</span>
       <span class="ex-sub">${esc(rx.group)}${rx.perSide ? ' · cada lado' : ''}</span></div>
       <a class="vidbtn" href="${esc(videoUrl(rx))}" target="_blank" rel="noopener">Ver video</a></div>`);
-    if (rx.alt) parts.push(`<span class="alt-flag">Variante para el hombro (en vez de ${esc(ex.name.toLowerCase())})</span>`);
+    if (rx.alt) parts.push(`<span class="alt-flag">${PAIN ? 'Variante para el hombro' : 'Variante'} (en vez de ${esc(ex.name.toLowerCase())})</span>`);
+    if (active && ex.shoulder && !entry.sets.length) parts.push(`<button class="linkbtn small" data-a="flip-alt" data-id="${esc(ex.id)}">${rx.alt ? 'Volver a ' + esc(ex.name) : 'Cambiar a ' + esc(ex.shoulder.name)}</button>`);
     parts.push(`<div class="chips">
       <div class="chip"><span class="k">Series</span><span class="v">${rx.sets}</span></div>
       <div class="chip"><span class="k">Reps</span><span class="v">${repsChip}</span></div>
@@ -782,7 +783,7 @@
       const rx = resolveEx(ex, e.alt);
       const prev = lastPerf(e.histKey, s.finishedAt);
       return `<div class="li" style="align-items:flex-start"><span class="ex-n" style="color:var(--${r.kind})">${labels[ex.id]}</span><span class="grow">
-        <span class="t">${esc(e.name)}${e.alt ? ' <span class="tag warn">hombro</span>' : ''}</span>
+        <span class="t">${esc(e.name)}${e.alt ? ` <span class="tag warn">${PAIN ? 'hombro' : 'variante'}</span>` : ''}</span>
         <span class="num">${e.sets.length ? esc(setsText(rx, e.sets)) : 'No registrado'}</span>
         ${e.sets.some(x => x.rir !== undefined && x.rir !== '') ? `<span class="s">RIR real: ${e.sets.map(x => (x.rir === '' || x.rir === undefined ? '—' : x.rir)).join(' · ')}</span>` : ''}
         ${prev ? `<span class="s">Antes (${fmtShort(prev.date)}): ${esc(setsText(rx, prev.sets))}</span>` : ''}
@@ -800,7 +801,7 @@
     r.exercises.forEach(ex => {
       const e = s.ex[ex.id];
       if (!e || !e.sets.length) return;
-      L.push(`· ${e.name}${e.alt ? ' (variante hombro)' : ''}: ${setsText(resolveEx(ex, e.alt), e.sets)}`);
+      L.push(`· ${e.name}${e.alt ? (PAIN ? ' (variante hombro)' : ' (variante)') : ''}: ${setsText(resolveEx(ex, e.alt), e.sets)}`);
       if (e.note) L.push(`  Mensaje: ${e.note}`);
     });
     return L.join('\n');
@@ -1428,6 +1429,15 @@
       });
       save(); render();
       toast('Entrenamiento iniciado');
+    },
+    // Cambia entre el ejercicio y su variante dentro del entrenamiento en curso (solo antes de registrar series).
+    'flip-alt': el => {
+      const id = el.dataset.id, e = S.active && S.active.ex[id], found = CORE.findExercise(id);
+      if (!e || !found) return;
+      if (normEntry(e).sets.length) { toast('Elige el ejercicio antes de registrar series'); return; }
+      const rx = resolveEx(found.ex, !e.alt);
+      S.active.ex[id] = { alt: rx.alt, histKey: rx.histKey, name: rx.name, sets: [], warm: [], draft: {}, note: e.note || '' };
+      save(); render();
     },
     'reg-set': el => {
       unlockAudio();

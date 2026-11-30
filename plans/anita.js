@@ -26,7 +26,9 @@
       exercises: [
         { id: 'la1', name: 'Patada', sets: 2, reps: [12, 14], rest: REST_ISO, inc: 2.5, perSide: true, group: 'Glúteo' },
         { id: 'la2', name: 'Hip thrust', sets: 3, reps: [10, 12], rest: REST_COMP, inc: 5, approach: 1, group: 'Glúteo' },
-        { id: 'la3', name: 'Zancadas en Smith', sets: 2, reps: [10, 12], rest: REST_COMP, inc: 2.5, group: 'Cuádriceps y glúteo' },
+        { id: 'la3', name: 'Búlgaras', sets: 2, reps: [10, 12], rest: REST_COMP, inc: 2.5, perSide: true, history: 'la3b', group: 'Cuádriceps y glúteo',
+          // Variante que ella elige al empezar el ejercicio; cada una guarda su propio historial.
+          shoulder: { name: 'Sentadilla en Smith', sets: 3, reps: [8, 10], perSide: false, history: 'la3s' } },
         { id: 'la4', name: 'Abductores', sets: 3, reps: [12, 14], rest: REST_ISO, inc: 2.5, group: 'Glúteo medio' },
         { id: 'la5', name: 'Gemelo en prensa', sets: 3, reps: [12, 14], rest: REST_ISO, inc: 5, group: 'Pantorrilla' }
       ]
